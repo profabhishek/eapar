@@ -1,0 +1,42 @@
+# Local testing on Windows with XAMPP. Copy this file to ".env" (see README, step 3).
+# Do NOT use these settings on the production server: use .env.example there.
+APP_NAME="ICCR e-APAR"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost/eapar/public
+APP_TIMEZONE=Asia/Kolkata
+APP_ORGANISATION="Indian Council for Cultural Relations"
+FORCE_HTTPS=false
+TRUSTED_PROXIES=
+
+LOG_CHANNEL=single
+LOG_LEVEL=debug
+
+# XAMPP's MariaDB: user "root" with no password by default
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=eapar
+DB_USERNAME=root
+DB_PASSWORD=
+
+# http://localhost is not HTTPS, so the secure-cookie flag must be off locally
+SESSION_DRIVER=database
+SESSION_LIFETIME=30
+SESSION_EXPIRE_ON_CLOSE=true
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=false
+SESSION_SAME_SITE=lax
+
+FILESYSTEM_DISK=local
+# Send emails at once, no background worker needed
+QUEUE_CONNECTION=sync
+CACHE_STORE=database
+
+# Emails (including the 6-digit login code and set-password links) are written to storage/logs/laravel.log
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS="noreply-eapar@iccr.gov.in"
+MAIL_FROM_NAME="ICCR e-APAR"
+
+AUTH_PASSWORD_RESET_TOKEN_EXPIRE=1440

@@ -1,0 +1,36 @@
+/* ICCR e-APAR – small additions on top of Bootstrap 5 */
+:root {
+    --eapar-navy: #14213d;
+    --eapar-amber: #b45309;
+}
+body { background: #f6f7f9; }
+.navbar-eapar { background: var(--eapar-navy); }
+.navbar-eapar .navbar-brand small { color: #cbd5e1; font-size: .75rem; display: block; line-height: 1; }
+.brand-mark { width: 38px; height: 38px; border-radius: 8px; background: var(--eapar-amber); color: #fff; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; }
+@media (min-width: 992px) { .sidebar { min-width: 240px; max-width: 260px; } }
+.sidebar .nav-link { color: #1f2937; border-radius: 6px; padding: .5rem .75rem; }
+.sidebar .nav-link:hover { background: #e5e7eb; }
+.sidebar .nav-link.active { background: var(--eapar-navy); color: #fff; }
+.sidebar .nav-section { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #4b5563; margin: 1rem .75rem .25rem; }
+.content-wrap { min-width: 0; }
+.card { border-color: #e5e7eb; }
+.stage-track { display: flex; flex-wrap: wrap; gap: .5rem; }
+.stage-track .step { flex: 1 1 110px; min-width: 100px; }
+.stage-track .bar { height: 6px; border-radius: 3px; background: #e5e7eb; }
+.stage-track .done .bar { background: #15803d; }
+.stage-track .current .bar { background: var(--eapar-amber); }
+.stage-track .label { font-size: .8rem; font-weight: 600; margin-top: .25rem; }
+.sealed { background: #fff7ed; border: 1px solid #fed7aa; }
+.kpi .value { font-size: 1.75rem; font-weight: 700; }
+.builder-item { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; }
+.builder-item.sortable-ghost { opacity: .4; }
+.drag-handle { cursor: grab; color: #6b7280; }
+.drag-handle:active { cursor: grabbing; }
+.builder-item .field-summary { cursor: pointer; }
+.grade-input { max-width: 110px; }
+.pre-wrap { white-space: pre-wrap; }
+.auth-card { max-width: 440px; }
+.table td, .table th { vertical-align: middle; }
+.small-muted { font-size: .85rem; color: #4b5563; }
+@media print { .no-print { display: none !important; } }
