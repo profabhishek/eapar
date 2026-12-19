@@ -44,7 +44,7 @@ abstract class TestCase extends BaseTestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->super = $this->person('SA1', 'Super Admin', 'Director', Role::SuperAdmin);
-        $this->admin = $this->person('AD1', 'Admin Person', 'Under Secretary', Role::Admin);
+        $this->admin = $this->person('AD1', 'Admin Person', 'Assistant Programme Officer', Role::Admin);
         $this->dg = $this->person('DG1', 'Anita Rao', 'Director General');
         $this->ddg = $this->person('DDG1', 'Rakesh Verma', 'Deputy Director General');
         $this->dir = $this->person('DIR1', 'Meera Kapoor', 'Director');

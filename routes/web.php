@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\FormTemplateController;
 use App\Http\Controllers\Admin\GradeBandController;
 use App\Http\Controllers\Admin\ImportController;
 use App\Http\Controllers\AparController;
+use App\Http\Controllers\Auth\CaptchaController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OtpController;
 use App\Http\Controllers\Auth\PasswordController;
@@ -22,6 +23,7 @@ Route::get('/', fn () => redirect()->route('dashboard'));
 
 /* ---------------------------------------------------------------- guests */
 Route::middleware('guest')->group(function () {
+    Route::get('captcha', CaptchaController::class)->middleware('throttle:30,1')->name('captcha');
     Route::get('login', [LoginController::class, 'show'])->name('login');
     Route::post('login', [LoginController::class, 'login'])->middleware('throttle:20,1');
     Route::get('login/code', [OtpController::class, 'show'])->name('otp.show');

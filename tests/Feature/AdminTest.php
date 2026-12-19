@@ -45,7 +45,7 @@ class AdminTest extends TestCase
         $file = $this->xlsx([
             ['N1', 'New Person', 'new1@example.gov.in', '+919876543210', 'Assistant', 'ICCR Headquarters, New Delhi', 'N2', 'DDG1'],
             ['N2', 'New Officer', 'new2@example.gov.in', '', 'Director', 'ICCR Headquarters, New Delhi', '', ''],
-            ['E1', 'Priya Sharma Updated', 'e1@example.gov.in', '', 'Senior Programme Officer', 'ICCR Headquarters, New Delhi', '', ''],
+            ['E1', 'Priya Sharma Updated', 'e1@example.gov.in', '', 'Senior Programme Director', 'ICCR Headquarters, New Delhi', '', ''],
         ]);
         $this->actingAs($this->admin)->post(route('admin.import.upload'), ['file' => $file])->assertSessionHasNoErrors()->assertSessionMissing('import_errors');
         $n1 = User::where('employee_code', 'N1')->firstOrFail();
@@ -144,5 +144,19 @@ class AdminTest extends TestCase
         $this->travel(25)->days();
         $this->actingAs($this->admin)->post(route('admin.reminders'))->assertSessionHas('status', 'Reminder emails queued: 1.');
         Notification::assertSentTo($this->ddg, AparNotification::class);
+    }
+
+    public function test_admin_cannot_change_admin_section_accounts_by_upload(): void
+    {
+        $file = $this->xlsx([
+            ['SA1', 'Super Admin', 'attacker@example.gov.in', '', 'Director', 'ICCR Headquarters, New Delhi', '', ''],
+        ]);
+        $this->actingAs($this->admin)->post(route('admin.import.upload'), ['file' => $file])->assertSessionHas('import_errors');
+        $this->assertSame('sa1@example.gov.in', $this->super->fresh()->email);
+    }
+
+    public function test_login_page_shows_captcha(): void
+    {
+        $this->get(route('login'))->assertOk()->assertSee('Security code')->assertSee(route('captcha'), false);
     }
 }

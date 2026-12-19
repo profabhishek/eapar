@@ -28,6 +28,6 @@ class SetPasswordNotification extends Notification
             ->line('An account has been created for you on the ICCR e-APAR portal, or a password reset was requested.')
             ->line('Your login ID is your employee code: '.$notifiable->employee_code)
             ->action('Set password', $url)
-            ->line("This link expires in {$minutes} minutes. If you did not expect this email, contact the Administration Section.");
+            ->line("This link expires in {$minutes} minutes. If you did not expect this email, contact the Admin Section.");
     }
 }

@@ -34,7 +34,7 @@
             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-house"></i> My dashboard</a>
             <a class="nav-link {{ request()->routeIs('password.edit') ? 'active' : '' }}" href="{{ route('password.edit') }}"><i class="bi bi-key"></i> Change password</a>
             @if($me->isAdmin())
-                <div class="nav-section">Administration</div>
+                <div class="nav-section">Admin Section</div>
                 <a class="nav-link {{ request()->routeIs('admin.monitor') ? 'active' : '' }}" href="{{ route('admin.monitor') }}"><i class="bi bi-speedometer2"></i> Monitoring</a>
                 <a class="nav-link {{ request()->routeIs('admin.cycles.*') ? 'active' : '' }}" href="{{ route('admin.cycles.index') }}"><i class="bi bi-calendar-range"></i> Cycles &amp; workflow</a>
                 <a class="nav-link {{ request()->routeIs('admin.forms.*') ? 'active' : '' }}" href="{{ route('admin.forms.index') }}"><i class="bi bi-ui-checks"></i> APAR forms</a>
@@ -43,7 +43,7 @@
                 <a class="nav-link {{ request()->routeIs('admin.archive') ? 'active' : '' }}" href="{{ route('admin.archive') }}"><i class="bi bi-archive"></i> Archive</a>
             @endif
             @if($me->isSuperAdmin())
-                <div class="nav-section">Super Admin</div>
+                <div class="nav-section">Super Admin only</div>
                 <a class="nav-link {{ request()->routeIs('super.users.*') ? 'active' : '' }}" href="{{ route('super.users.index') }}"><i class="bi bi-people"></i> Employees &amp; logins</a>
                 <a class="nav-link {{ request()->routeIs('super.designations.*') ? 'active' : '' }}" href="{{ route('super.designations.index') }}"><i class="bi bi-diagram-3"></i> Designations</a>
                 <a class="nav-link {{ request()->routeIs('super.offices.*') ? 'active' : '' }}" href="{{ route('super.offices.index') }}"><i class="bi bi-building"></i> Offices &amp; Missions</a>

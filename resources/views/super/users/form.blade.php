@@ -36,7 +36,7 @@
         <div class="col-md-4"><label class="form-label fw-semibold" for="role">Role in the portal</label>
             <select class="form-select" id="role" name="role" required>
                 @foreach($roles as $r)<option value="{{ $r->value }}" @selected(old('role', $user->role?->value ?? 'employee') === $r->value)>{{ $r->label() }}</option>@endforeach
-            </select><div class="form-text">Every role also has their own APAR. Admin = Administration Section.</div></div>
+            </select><div class="form-text">Every role also has their own APAR. Admin = Admin Section.</div></div>
         <div class="col-md-3"><label class="form-label fw-semibold" for="is_active">Account</label>
             <select class="form-select" id="is_active" name="is_active">
                 <option value="1" @selected((string) old('is_active', (int) $user->is_active) === '1')>Active</option>

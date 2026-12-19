@@ -70,7 +70,7 @@ class User extends Authenticatable
         return $this->role === Role::SuperAdmin;
     }
 
-    /** Administration Section rights (Super Admin has them too). */
+    /** Admin Section rights (Super Admin has them too). */
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin || $this->role === Role::SuperAdmin;

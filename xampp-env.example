@@ -40,3 +40,6 @@ MAIL_FROM_ADDRESS="noreply-eapar@iccr.gov.in"
 MAIL_FROM_NAME="ICCR e-APAR"
 
 AUTH_PASSWORD_RESET_TOKEN_EXPIRE=1440
+
+# Login = password + image CAPTCHA. Set true to also email a 6-digit code at every login (needs working email).
+LOGIN_OTP=false

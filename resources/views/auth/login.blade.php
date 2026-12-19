@@ -12,7 +12,8 @@
             <label class="form-label" for="password">Password</label>
             <input class="form-control" id="password" type="password" name="password" maxlength="200" required autocomplete="current-password">
         </div>
-        <button class="btn btn-primary w-100" type="submit">Continue</button>
+        @include('auth.partials.captcha')
+        <button class="btn btn-primary w-100" type="submit">Log in</button>
     </form>
-    <p class="mt-3 mb-0 small">A one-time code will be sent to your official email. <a href="{{ route('password.request') }}">Forgot password?</a></p>
+    <p class="mt-3 mb-0 small">@if(config('app.login_otp'))A one-time code will be sent to your official email. @endif<a href="{{ route('password.request') }}">Forgot password?</a></p>
 @endsection

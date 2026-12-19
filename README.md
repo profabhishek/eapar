@@ -14,7 +14,7 @@ Laravel 12 · PHP 8.2+ · MySQL 8 / MariaDB 10.4+ · Bootstrap 5 (all files serv
 | **Reporting Officer** | Grades each parameter 1–10, pen picture, integrity, fitness for promotion, extra fields set by Admin. Can return to employee, or **transfer** the APAR to the correct officer. |
 | **Reviewing Officer** | Sees the RO assessment, agrees or gives own grades (reason required). Can return to RO or transfer. |
 | **Receiving officer of a transfer** | Sees only the self-appraisal until they **accept**. Accept moves the APAR to them; decline (with reason) keeps it with the sender. |
-| **Administration Section** (role `admin`) | Monitoring dashboard, accept & disclose, return, record representation decisions, cycles & due dates, switch RVO / representation stages on or off, **drag-and-drop form builder**, grading scale, Excel upload of employees, reminders, year-wise archive. |
+| **Admin Section** (role `admin`) | Monitoring dashboard, accept & disclose, return, record representation decisions, cycles & due dates, switch RVO / representation stages on or off, **drag-and-drop form builder**, grading scale, Excel upload of employees, reminders, year-wise archive. |
 | **Super Admin** | Everything above, plus: create employee logins, roles, **designations** (with seniority level and APAR form), offices/Missions, **reassign RO/RVO at any time** (override, no acceptance needed), audit trail, verify a PDF. |
 
 Workflow: Self-appraisal → Reporting Officer → Reviewing Officer → Administration → Disclosure → Representation (optional) → Final & archived.
@@ -27,7 +27,8 @@ Workflow: Self-appraisal → Reporting Officer → Reviewing Officer → Adminis
 - **Row locking** on every workflow step: double clicks, two tabs or two officers acting at once cannot corrupt an APAR.
 - **Seniority rules**: RO must be senior to the employee; RVO must not be junior to the RO; nobody can be their own officer; RO ≠ RVO. Checked on self-appraisal, transfers, reassignment, user creation and Excel upload.
 - **Excel upload is all-or-nothing**: every row is checked first; one bad row means nothing is saved, and you get the full list of problems.
-- **Login**: employee code or email + strong password + 6-digit code emailed each time. Lockout after 5 wrong passwords, 5 wrong codes per code, generic error messages, session timeout 30 minutes.
+- **Login**: employee code or email + strong password + **image CAPTCHA** (drawn by the server itself, single-use, valid 5 minutes; also on Forgot password). Lockout for 15 minutes after 5 wrong passwords, generic error messages, session timeout 30 minutes. An emailed 6-digit code can be switched on later with `LOGIN_OTP=true` in `.env`.
+- **Roles**: *Admin Section* and *Admin Section (Super Admin)* are roles, not designations: the Super Admin can give either role to any employee, whatever their designation.
 - **Strict security headers** (Content-Security-Policy with no inline script, no framing, no caching of pages with personal data).
 - **Append-only audit trail**: logins, failed logins, views of other people's APARs, every change, transfer, reassignment and download, with IP address.
 - **Final PDF** stored outside the web folder, with a SHA-256 fingerprint for authenticity checks (Super Admin → Verify PDF).
@@ -65,7 +66,7 @@ php artisan db:seed
 ```
 php artisan db:seed --class=DemoSeeder
 ```
-This creates logins `SA-001` (Super Admin), `AD-001` (Admin), `DG-001`, `DDG-001`, `DIR-001`, `DIR-002` (officers), `EMP-001`, `EMP-002` (employees), all with password `Demo@Apar2026!`, and an active cycle 2025-26.
+This creates logins `SA-001` (Super Admin), `AD-001` (Admin), `DG-001`, `DDG-001`, `SPD-001`, `DIR-001` (officers), `EMP-001`, `EMP-002` (employees), all with password `Demo@Apar2026!`, and an active cycle 2025-26.
 Skip this step if you want to start clean, and create your own Super Admin instead:
 ```
 php artisan apar:create-super-admin
@@ -73,7 +74,7 @@ php artisan apar:create-super-admin
 
 **Step 5: Open the portal** at http://localhost/eapar/public (or run `php artisan serve` and open http://127.0.0.1:8000).
 
-On XAMPP no email is sent. The 6-digit **login code** and **set-password links** are written to `storage\logs\laravel.log`. Open that file and search for "login code".
+On XAMPP no email is sent. **Set-password links** (and the 6-digit login code, if you switch `LOGIN_OTP` on) are written to `storage\logs\laravel.log`.
 
 The `.htaccess` in the project folder blocks web access to everything outside `public` (`.env`, `storage`, `vendor`, source code).
 
@@ -145,7 +146,7 @@ php artisan up
 ## 4. First-time configuration (in the portal)
 
 1. **Super Admin → Offices & Missions**: add Regional Offices and Missions/Posts.
-2. **Super Admin → Designations**: add every designation with its Group, **seniority level** (higher = more senior) and the **APAR form** it uses.
+2. **Super Admin → Designations**: the ICCR posts from the Recruitment Rules are already loaded (DG, DDG, Director, SPD, PD, PD (F&A), PO, PO (A/Cs), APO, Sr/Jr Hindi Translator, Assistant, Sr/Jr Stenographer, UDC, LDC, MTS and others) with a **seniority level** (higher = more senior). Check the levels, add any missing post, and link each to its **APAR form**.
 3. **Admin → APAR forms**: edit the "Standard APAR form" or create new ones. Add fields from the right-hand panel (short text, paragraph, number, date, email, dropdown, radio, checkboxes, yes/no, section heading). Choose who fills each field (employee, RO or RVO), mark required fields, set options and limits, and **drag to reorder**. Set grading sections, their weights (must total 100%) and parameters.
 4. **Admin → Grading scale**: grade names and minimum scores.
 5. **Admin → Excel upload** (or Super Admin → Employees): add employees. Each new employee gets an email to set their password.
@@ -153,7 +154,19 @@ php artisan up
 
 ---
 
-## 5. Code map
+## 5. Before going live (checklist)
+
+- [ ] Security audit by a CERT-In empanelled auditor (normally required before hosting on NIC / NGC).
+- [ ] `APP_ENV=production`, `APP_DEBUG=false`, HTTPS on, `SESSION_SECURE_COOKIE=true`, `FORCE_HTTPS=true`.
+- [ ] `APP_KEY` generated once on the server and backed up offline.
+- [ ] Database user limited to the `eapar` database; daily backups of the database and `storage/app/private`.
+- [ ] SMTP tested (set-password emails and reminders reach inboxes).
+- [ ] Cron for `schedule:run` and the queue worker running.
+- [ ] Grade scale, forms, designation levels and due dates confirmed by the Admin Section.
+- [ ] Real employees loaded by Excel upload; first Super Admin created with `php artisan apar:create-super-admin`. Do **not** run `DemoSeeder` on the server (it refuses in production anyway).
+- [ ] Accessibility (GIGW): the image CAPTCHA has no audio alternative yet. If the audit asks for one, this needs adding.
+
+## 6. Code map
 
 | Path | Purpose |
 |---|---|
@@ -163,6 +176,7 @@ php artisan up
 | `app/Services/Grading.php` | Grade validation, weighted score, grade band |
 | `app/Services/EmployeeImport.php` | Excel template and all-or-nothing import |
 | `app/Services/Reminders.php`, `routes/console.php` | Reminder emails and scheduled jobs |
+| `app/Services/Captcha.php` | Self-hosted image CAPTCHA |
 | `app/Policies/AparPolicy.php` | Who can see which part of an APAR |
 | `app/Http/Middleware/SecurityHeaders.php` | CSP and other security headers |
 | `public/js/form-builder.js` | Drag-and-drop form builder (SortableJS) |

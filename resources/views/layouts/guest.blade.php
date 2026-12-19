@@ -28,5 +28,6 @@
     </div>
     <p class="text-center small-muted mt-4">Authorised users only. All activity is logged.</p>
 </main>
+<script src="{{ asset('js/app.js') }}"></script>
 </body>
 </html>

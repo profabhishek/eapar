@@ -18,7 +18,7 @@ enum AparStage: string
             self::SelfAppraisal => 'Self-appraisal',
             self::Reporting => 'With Reporting Officer',
             self::Reviewing => 'With Reviewing Officer',
-            self::AdminReview => 'With Administration',
+            self::AdminReview => 'With Admin Section',
             self::Disclosed => 'Disclosed to employee',
             self::Representation => 'Representation under consideration',
             self::Finalised => 'Finalised',

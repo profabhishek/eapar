@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Captcha;
 use App\Support\Audit;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +28,13 @@ class PasswordController extends Controller
 
     public function sendLink(Request $request): RedirectResponse
     {
-        $data = $request->validate(['email' => ['required', 'email', 'max:191']]);
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:191'],
+            'captcha' => ['required', 'string', 'max:10'],
+        ], [], ['captcha' => 'security code']);
+        if (! Captcha::check($data['captcha'])) {
+            throw ValidationException::withMessages(['captcha' => 'The security code did not match. Please type the characters in the new image.']);
+        }
         $key = 'forgot:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
             throw ValidationException::withMessages(['email' => 'Too many requests. Try again later.']);

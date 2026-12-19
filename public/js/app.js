@@ -48,6 +48,16 @@
         }
         target.classList.toggle('d-none', value !== want);
     }
+    // CAPTCHA: load a fresh image on request
+    document.querySelectorAll('[data-captcha-refresh]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var img = document.querySelector('[data-captcha-image]');
+            var input = document.getElementById('captcha');
+            if (img) { img.src = img.getAttribute('data-captcha-image') + '?t=' + Date.now(); }
+            if (input) { input.value = ''; input.focus(); }
+        });
+    });
+
     document.querySelectorAll('[data-toggle-target]').forEach(function (el) {
         applyToggle(el);
         el.addEventListener('change', function () { applyToggle(el); });

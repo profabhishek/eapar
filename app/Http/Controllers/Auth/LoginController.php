@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LoginOtp;
 use App\Models\User;
 use App\Notifications\LoginOtpNotification;
+use App\Services\Captcha;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,8 +18,10 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Step 1 of login: employee code (or email) + password. On success a 6-digit code is emailed;
- * the user is logged in only after OtpController verifies it.
+ * Login: employee code (or email) + password + image CAPTCHA.
+ *
+ * When LOGIN_OTP=true in .env, a 6-digit code is also emailed and the user is logged in only after
+ * OtpController verifies it. With LOGIN_OTP=false (current default) the user is logged in straight away.
  */
 class LoginController extends Controller
 {
@@ -34,7 +37,13 @@ class LoginController extends Controller
         $data = $request->validate([
             'login' => ['required', 'string', 'max:191'],
             'password' => ['required', 'string', 'max:200'],
-        ], [], ['login' => 'employee code or email']);
+            'captcha' => ['required', 'string', 'max:10'],
+        ], [], ['login' => 'employee code or email', 'captcha' => 'security code']);
+
+        // The CAPTCHA is checked first and is single-use: right or wrong, the next try needs a new image.
+        if (! Captcha::check($data['captcha'])) {
+            throw ValidationException::withMessages(['captcha' => 'The security code did not match. Please type the characters in the new image.']);
+        }
 
         $key = 'login:'.Str::lower($data['login']).'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
@@ -53,12 +62,28 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($key);
-        $this->issueOtp($user);
-        $request->session()->regenerate();
-        $request->session()->put('otp_user_id', $user->id);
-        $request->session()->put('otp_started_at', now()->timestamp);
 
-        return redirect()->route('otp.show');
+        if (config('app.login_otp')) {
+            $this->issueOtp($user);
+            $request->session()->regenerate();
+            $request->session()->put('otp_user_id', $user->id);
+            $request->session()->put('otp_started_at', now()->timestamp);
+
+            return redirect()->route('otp.show');
+        }
+
+        self::completeLogin($request, $user);
+
+        return redirect()->intended(route('dashboard'));
+    }
+
+    /** Final step of every successful login. */
+    public static function completeLogin(Request $request, User $user): void
+    {
+        Auth::login($user);
+        $request->session()->regenerate(); // new session id: prevents session fixation
+        $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->save();
+        Audit::log('auth.login', 'Logged in');
     }
 
     public static function issueOtp(User $user): void
@@ -74,7 +99,7 @@ class LoginController extends Controller
             $user->notify(new LoginOtpNotification($code, self::OTP_MINUTES));
         } catch (\Throwable $e) {
             report($e);
-            throw ValidationException::withMessages(['login' => 'The login code could not be emailed just now. Please try again in a few minutes or contact the Administration Section.']);
+            throw ValidationException::withMessages(['login' => 'The login code could not be emailed just now. Please try again in a few minutes or contact the Admin Section.']);
         }
     }
 

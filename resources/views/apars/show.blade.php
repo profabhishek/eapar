@@ -90,7 +90,7 @@
                 @endif
             </div>
             @include('apars.partials.fields', ['fields' => $apar->fieldsFor('employee'), 'values' => $apar->employee_data, 'editable' => true, 'prefix' => 'emp'])
-            <div class="sealed rounded p-3 mb-3 small"><i class="bi bi-lock"></i> After you submit, grades and remarks by your officers stay hidden from you until the Administration Section accepts the APAR.</div>
+            <div class="sealed rounded p-3 mb-3 small"><i class="bi bi-lock"></i> After you submit, grades and remarks by your officers stay hidden from you until the Admin Section accepts the APAR.</div>
             <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-primary" type="submit" name="action" value="submit" data-confirm="Submit your self-appraisal to the Reporting Officer? You cannot change it after this unless it is returned to you.">Submit to Reporting Officer</button>
                 <button class="btn btn-outline-secondary" type="submit" name="action" value="draft">Save draft</button>
@@ -205,7 +205,7 @@
     </div>
 </div>
 @elseif($isEmployee && ! $apar->stage->isDisclosedToEmployee() && $apar->stage !== \App\Enums\AparStage::SelfAppraisal)
-<div class="card mb-4 sealed"><div class="card-body"><i class="bi bi-lock"></i> <strong>Sealed.</strong> Officer grades and remarks will be shown here after the APAR is accepted by the Administration Section.</div></div>
+<div class="card mb-4 sealed"><div class="card-body"><i class="bi bi-lock"></i> <strong>Sealed.</strong> Officer grades and remarks will be shown here after the APAR is accepted by the Admin Section.</div></div>
 @endif
 
 {{-- ===================================================== PART 3: REVIEWING OFFICER ===================================================== --}}
@@ -231,7 +231,7 @@
                 <textarea class="form-control @error('remarks') is-invalid @enderror" id="remarks" name="remarks" rows="4" maxlength="2000">{{ old('remarks', $rvo['remarks'] ?? '') }}</textarea>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-primary" type="submit" name="action" value="submit" data-confirm="Submit your review to the Administration Section?">Submit review</button>
+                <button class="btn btn-primary" type="submit" name="action" value="submit" data-confirm="Submit your review to the Admin Section?">Submit review</button>
                 <button class="btn btn-outline-secondary" type="submit" name="action" value="draft">Save draft</button>
             </div>
         </form>

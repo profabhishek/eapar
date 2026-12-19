@@ -23,6 +23,6 @@ class LoginOtpNotification extends Notification
             ->line('Your one-time login code is:')
             ->line('**'.$this->code.'**')
             ->line("It is valid for {$this->minutes} minutes and can be used once.")
-            ->line('If you did not try to log in, change your password and inform the Administration Section.');
+            ->line('If you did not try to log in, change your password and inform the Admin Section.');
     }
 }

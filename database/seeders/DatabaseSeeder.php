@@ -64,17 +64,32 @@ class DatabaseSeeder extends Seeder
                 }
             }
 
+            // Posts as listed in the ICCR Recruitment Rules (Group A, B, C), plus Director General and
+            // locally engaged Mission staff. Level = seniority (higher = more senior), based on pay level.
+            // Super Admin can add, rename or deactivate designations at any time.
             foreach ([
+                ['Director General', ServiceGroup::A, 95],
+                ['Deputy Director General', ServiceGroup::A, 90],
+                ['Director', ServiceGroup::A, 80],
+                ['Senior Programme Director', ServiceGroup::A, 75],
+                ['Programme Director', ServiceGroup::A, 70],
+                ['Programme Director (F&A)', ServiceGroup::A, 70],
+                ['Programme Officer', ServiceGroup::A, 60],
+                ['Programme Officer (A/Cs)', ServiceGroup::A, 60],
+                ['Assistant Programme Officer', ServiceGroup::B, 50],
+                ['Senior Hindi Translator', ServiceGroup::B, 50],
+                ['Assistant', ServiceGroup::B, 45],
+                ['Senior Stenographer', ServiceGroup::B, 45],
+                ['Junior Hindi Translator', ServiceGroup::B, 45],
+                ['Upper Division Clerk', ServiceGroup::C, 30],
+                ['Junior Stenographer', ServiceGroup::C, 30],
+                ['Refrigeration/Air Condition Mechanic', ServiceGroup::C, 30],
+                ['Electrician/Projectionist', ServiceGroup::C, 30],
+                ['Lower Division Clerk', ServiceGroup::C, 20],
+                ['Staff Car Driver', ServiceGroup::C, 20],
+                ['Dispatch Rider', ServiceGroup::C, 20],
                 ['Multi Tasking Staff', ServiceGroup::C, 10],
-                ['Assistant', ServiceGroup::C, 20],
-                ['Section Officer', ServiceGroup::B, 30],
-                ['Programme Officer', ServiceGroup::B, 35],
-                ['Senior Programme Officer', ServiceGroup::B, 40],
-                ['Under Secretary', ServiceGroup::A, 50],
-                ['Deputy Director', ServiceGroup::A, 55],
-                ['Director', ServiceGroup::A, 70],
-                ['Deputy Director General', ServiceGroup::A, 80],
-                ['Director General', ServiceGroup::A, 90],
+                ['Locally Engaged Staff (Mission)', ServiceGroup::Local, 15],
             ] as [$name, $group, $level]) {
                 Designation::firstOrCreate(['name' => $name], ['service_group' => $group, 'level' => $level, 'form_template_id' => $form->id, 'is_active' => true]);
             }

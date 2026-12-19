@@ -77,7 +77,7 @@ class AparController extends Controller
         $this->workflow->saveReviewing($apar, $request->user(), $this->officerInput($request, ['agree', 'remarks']), $submit);
 
         return $submit
-            ? redirect()->route('dashboard')->with('status', 'Review submitted to the Administration Section.')
+            ? redirect()->route('dashboard')->with('status', 'Review submitted to the Admin Section.')
             : redirect()->route('apars.show', $apar)->with('status', 'Draft saved.');
     }
 

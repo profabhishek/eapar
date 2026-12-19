@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * role:admin       → Administration Section or Super Admin
+ * role:admin       → Admin Section or Super Admin
  * role:super_admin → Super Admin only
  */
 class EnsureRole

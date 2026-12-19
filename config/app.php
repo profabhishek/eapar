@@ -71,6 +71,8 @@ return [
     'force_https' => (bool) env('FORCE_HTTPS', false),
     'trusted_proxies' => env('TRUSTED_PROXIES', ''),
     'organisation' => env('APP_ORGANISATION', 'Indian Council for Cultural Relations'),
+    // true = also email a 6-digit code at every login (needs working email). Switched off for now.
+    'login_otp' => (bool) env('LOGIN_OTP', false),
 
     /*
     |--------------------------------------------------------------------------

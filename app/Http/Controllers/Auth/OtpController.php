@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +19,7 @@ class OtpController extends Controller
 
     public function show(Request $request): View|RedirectResponse
     {
-        if (! $this->pendingUser($request)) {
+        if (! config('app.login_otp') || ! $this->pendingUser($request)) {
             return redirect()->route('login');
         }
 
@@ -29,7 +28,7 @@ class OtpController extends Controller
 
     public function verify(Request $request): RedirectResponse
     {
-        $user = $this->pendingUser($request);
+        $user = config('app.login_otp') ? $this->pendingUser($request) : null;
         if (! $user) {
             return redirect()->route('login')->withErrors(['login' => 'Your login session expired. Please log in again.']);
         }
@@ -55,17 +54,14 @@ class OtpController extends Controller
             return redirect()->route('login')->withErrors(['login' => 'These credentials do not match an active account.']);
         }
 
-        Auth::login($user);
-        $request->session()->regenerate();
-        $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->save();
-        Audit::log('auth.login', 'Logged in');
+        LoginController::completeLogin($request, $user);
 
         return redirect()->intended(route('dashboard'));
     }
 
     public function resend(Request $request): RedirectResponse
     {
-        $user = $this->pendingUser($request);
+        $user = config('app.login_otp') ? $this->pendingUser($request) : null;
         if (! $user) {
             return redirect()->route('login');
         }

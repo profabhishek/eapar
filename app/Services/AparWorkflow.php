@@ -444,7 +444,7 @@ class AparWorkflow
             Audit::log('apar.admin_returned', "Administration returned APAR of {$a->employee->name} to the ".($to === 'reporting' ? 'Reporting' : 'Reviewing').' Officer', $a);
             $officer->notify(new AparNotification(
                 "APAR of {$a->employee->name} returned by Administration",
-                ['The Administration Section has returned this APAR to you with a remark.'],
+                ['The Admin Section has returned this APAR to you with a remark.'],
                 'Open APAR', route('apars.show', $a)
             ));
 
@@ -667,7 +667,7 @@ class AparWorkflow
             $t->fromUser->notify(new AparNotification(
                 "Transfer request {$t->status->value}: APAR of {$a->employee->name}",
                 ["{$user->name} has {$t->status->value} your request to transfer the APAR of {$a->employee->name}.",
-                    $accept ? 'The APAR is no longer with you.' : 'The APAR is still with you. You may complete it, or contact the Administration Section.'],
+                    $accept ? 'The APAR is no longer with you.' : 'The APAR is still with you. You may complete it, or contact the Admin Section.'],
                 'Open e-APAR', route('dashboard')
             ));
             if ($accept) {
@@ -823,7 +823,7 @@ class AparWorkflow
         }
         Notification::send($admins, new AparNotification(
             $subject,
-            ["APAR {$a->cycle->name} of {$a->employee->name} ({$a->employee_designation}, {$a->employee_office}) needs action by the Administration Section."],
+            ["APAR {$a->cycle->name} of {$a->employee->name} ({$a->employee_designation}, {$a->employee_office}) needs action by the Admin Section."],
             'Open APAR', route('apars.show', $a)
         ));
     }

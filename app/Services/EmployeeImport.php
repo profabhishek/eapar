@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Role;
 use App\Models\Designation;
 use App\Models\Office;
 use App\Models\User;
@@ -129,6 +130,11 @@ class EmployeeImport
             $row['email'] = mb_strtolower($row['email']);
 
             $existing = User::where('employee_code', $row['employee_code'])->first();
+            // Only the Super Admin may change the details (e.g. email) of Admin Section / Super Admin accounts,
+            // otherwise an Admin could redirect a Super Admin's password-reset email to themselves.
+            if ($existing && $existing->role !== Role::Employee && ! $by->isSuperAdmin()) {
+                $errors[] = "Row {$line}: {$row['employee_code']} has an Admin Section role. Only the Super Admin can change this person's details.";
+            }
             $v = Validator::make($row, [
                 'employee_code' => ['required', 'string', 'min:2', 'max:30', 'regex:/^[A-Za-z0-9\-\/]+$/'],
                 'name' => ['required', 'string', 'min:2', 'max:150', "regex:/^[\pL\s.'\-]+$/u"],

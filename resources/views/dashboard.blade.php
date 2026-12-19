@@ -47,7 +47,7 @@
                         <a class="btn btn-sm btn-primary" href="{{ route('apars.show', $a) }}">{{ $a->stage === \App\Enums\AparStage::SelfAppraisal ? 'Fill / view' : 'View' }}</a>
                     </div>
                 @empty
-                    <p class="mb-0 small-muted">No APAR has been opened for you yet. The Administration Section opens APARs at the start of each cycle.</p>
+                    <p class="mb-0 small-muted">No APAR has been opened for you yet. The Admin Section opens APARs at the start of each cycle.</p>
                 @endforelse
             </div>
         </div>
